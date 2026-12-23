@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ㄒㄅㄎㄌㄐ 養成記</title>
-<meta name="claude:search" content="像電子雞一樣的養成小遊戲，主角是圓頭長身、底下一團圓球的平面卡通角色，可以換身體顏色、取名字。玩家餵食、陪玩、摸摸、哄睡、聊天回答問題，維持飽食度、開心度和精力；牠開心時挺直，難過時彎下去。角色會一路長大變換造型，有成長進度條，時間可以加速或快轉。">
+<meta name="claude:search" content="像電子雞一樣的養成小遊戲，主角是圓頭長身、底下一團圓球的平面卡通角色，可以換身體顏色、取名字。玩家餵食、陪玩、摸摸、哄睡、聊天回答問題，維持飽食度、開心度和精力；牠開心時挺直，難過時彎下去。角色會一路長大變換造型，有成長進度條，時間可以加速或快轉。開頭可以看一支直式前導影片，介紹這個公仔怎麼做出來，也可以跳過或關掉自動出現。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -70,12 +70,37 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #bReset.warn{background:#ff7a59;color:#fff}
 @media(max-width:430px){h1{font-size:34px}.acts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.film{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.film button{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;padding:4px 14px}
+#bFilm{background:#ffcf33}#bFilm svg,.go svg{width:1em;height:1em;fill:currentColor;flex:none}
+#bAuto{background:#fbf6ec}
+#bAuto i{width:34px;height:20px;border:3px solid #2a1a12;border-radius:12px;background:#c9bfae;position:relative;flex:none;transition:background .15s}
+#bAuto i::after{content:"";position:absolute;inset:1px auto 1px 1px;width:12px;border-radius:50%;background:#2a1a12;transition:transform .15s}
+#bAuto[aria-checked=true] i{background:#6cc08b}#bAuto[aria-checked=true] i::after{transform:translateX(14px)}
+#intro{position:fixed;inset:0;z-index:9;background:#0b241e;display:grid;place-items:center;overflow:hidden}
+#intro[hidden]{display:none}
+#stage{position:relative;height:100vh;height:100dvh;aspect-ratio:9/16;max-width:100vw;margin:auto}
+#stage video{width:100%;height:100%;object-fit:contain;display:block;background:#0b241e}
+#cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:0 24px max(7vh,32px);background:linear-gradient(#0b241e00 55%,#0b241ee0 82%)}
+#cover[hidden],#ctl[hidden],#wait[hidden]{display:none}
+#cover button{width:min(100%,300px)}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;background:#ffcf33;font-size:20px;min-height:60px}
+#bGame{background:#fbf6ec}
+#ctl{position:absolute;inset:auto 0 0;padding:0 14px max(14px,env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:space-between}
+#ctl button{background:#fbf6eceb;min-height:44px;font-size:15px;padding:4px 14px}
+#prog{position:absolute;inset:auto 0 0;height:5px;background:#ffffff30;pointer-events:none}#prog i{display:block;height:100%;width:0;background:#ffcf33}
+#wait{position:absolute;inset:50% 0 auto;text-align:center;margin:0;pointer-events:none}
+#wait span{background:#0b241ed9;color:#fbf6ec;border-radius:12px;padding:8px 16px;font:17px "Huninn","Noto Sans TC",sans-serif}
 </style>
 </head>
 <body>
-<main class="wrap">
+<main class="wrap" id="main">
   <h1>ㄒㄅㄎㄌㄐ 養成記</h1>
   <p class="lead">把牠養大，看看牠會變成什麼樣子。牠開心就挺直，難過就彎下去。</p>
+  <div class="film">
+    <button id="bFilm"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 4 2.5Z"/></svg>前導影片</button>
+    <button id="bAuto" role="switch" aria-checked="true"><i></i>開頭先看影片</button>
+  </div>
   <section class="dev" aria-label="養成機">
     <div class="top">
       <label for="name">名字 <input id="name" maxlength="8" autocomplete="off"></label>
@@ -132,6 +157,15 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
     <button id="bReset">重新養一隻</button>
   </div>
 </main>
+<div id="intro" role="dialog" aria-modal="true" aria-label="前導影片" hidden>
+  <div id="stage">
+    <video id="film" src="intro.mp4" poster="intro.jpg" preload="none" playsinline></video>
+    <p id="wait" hidden><span>影片載入中</span></p>
+    <div id="cover"><button class="go" id="bGo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 4 2.5Z"/></svg>播放前導影片</button><button id="bGame">直接玩遊戲</button></div>
+    <div id="ctl" hidden><button id="bSound" aria-pressed="true">聲音：開</button><button id="bSkip">跳過，去玩遊戲</button></div>
+    <div id="prog"><i></i></div>
+  </div>
+</div>
 <script>
 {
 const INK='#3a2418';
@@ -464,7 +498,7 @@ function sleepT(){S.sleep=!S.sleep;if(S.sleep)closeTalk();say(S.sleep?'晚安…
 /* ---------- render loop ---------- */
 let last=performance.now(),acc=0;
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
- if(S.speed>0){acc+=dt*S.speed;if(acc>=1){const m=Math.floor(acc);acc-=m;sim(m)}}
+ if(S.speed>0&&!film.open){acc+=dt*S.speed;if(acc>=1){const m=Math.floor(acc);acc-=m;sim(m)}}
  // posture: straight when happy, droops as the mood drops
  const st=STAGES[S.stage];let target=Math.pow(1-moodScore()/100,1.2)*105;
  if(st.id==='old')target+=12;if(S.sleep)target=95;if(now<A.ex)target=-4;if(now<A.play)target=Math.min(target,20);if(now<A.eatEnd)target=Math.min(target,25);if(st.id==='angel')target=Math.min(target,40);
@@ -490,7 +524,7 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(A.bub&&now>A.bub){$('bubble').classList.add('off');A.bub=0}
  if(A.ban&&now>A.ban){$('banner').classList.add('off');A.ban=0}
  if(A.talk&&(now>A.talk.until||A.talk.stage!==S.stage)){closeTalk();S.happy=clamp(S.happy-3);say('不理我…')}
- A.chat-=dt*(S.speed>0?1:0);if(A.chat<=0){A.chat=7+Math.random()*6;if(!A.bub&&!A.talk){if(!S.sleep&&Math.random()<.3)ask();else chatter()}}
+ A.chat-=dt*(S.speed>0&&!film.open?1:0);if(A.chat<=0){A.chat=7+Math.random()*6;if(!A.bub&&!A.talk){if(!S.sleep&&Math.random()<.3)ask();else chatter()}}
  hud();
  if(now-A.lastSave>1500){A.lastSave=now;save()}
  requestAnimationFrame(loop)}
@@ -511,6 +545,33 @@ function renderColors(){document.querySelectorAll('#colors .sw').forEach(b=>b.se
 function setSpeed(v){S.speed=v;document.querySelectorAll('[data-sp]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sp===v)));save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
+/* ---------- intro film ---------- */
+// the on/off choice has its own key, so existing pets saved under KEY are untouched
+const FILM_KEY='tbklj-intro-v1';
+const film={open:false,auto:true};
+try{film.auto=localStorage.getItem(FILM_KEY)!=='off'}catch(e){}
+function drawAuto(){$('bAuto').setAttribute('aria-checked',String(film.auto))}
+function openFilm(playNow){const v=$('film');film.open=true;$('intro').hidden=false;$('main').inert=true;document.body.style.overflow='hidden';
+ $('cover').hidden=false;$('ctl').hidden=true;$('prog').firstElementChild.style.width='0';
+ if(playNow)playFilm();else $('bGo').focus({preventScroll:true})}
+function playFilm(){const v=$('film');$('cover').hidden=true;$('ctl').hidden=false;$('wait').hidden=false;$('wait').firstElementChild.textContent='影片載入中';
+ if(v.error)v.load();
+ v.play().then(()=>$('bSkip').focus({preventScroll:true})).catch(()=>{if(film.open&&!v.error){$('cover').hidden=false;$('ctl').hidden=true;$('wait').hidden=true}})}
+function closeFilm(){if(!film.open)return;const v=$('film');film.open=false;v.pause();if(v.readyState)v.currentTime=0;$('wait').hidden=true;
+ $('intro').hidden=true;$('main').inert=false;document.body.style.overflow='';$('bFilm').focus({preventScroll:true});say(`我是${S.name}！`)}
+function initFilm(){const v=$('film');drawAuto();
+ $('bFilm').addEventListener('click',()=>openFilm(true));
+ $('bAuto').addEventListener('click',()=>{film.auto=!film.auto;drawAuto();try{localStorage.setItem(FILM_KEY,film.auto?'on':'off')}catch(e){}});
+ $('bGo').addEventListener('click',playFilm);$('bGame').addEventListener('click',closeFilm);$('bSkip').addEventListener('click',closeFilm);
+ $('bSound').addEventListener('click',()=>{v.muted=!v.muted;$('bSound').textContent='聲音：'+(v.muted?'關':'開');$('bSound').setAttribute('aria-pressed',String(!v.muted))});
+ v.addEventListener('click',()=>{if($('cover').hidden)v.paused?v.play():v.pause()});
+ v.addEventListener('playing',()=>$('wait').hidden=true);v.addEventListener('waiting',()=>{if(film.open)$('wait').hidden=false});
+ v.addEventListener('timeupdate',()=>{if(v.duration)$('prog').firstElementChild.style.width=(v.currentTime/v.duration*100).toFixed(1)+'%'});
+ v.addEventListener('ended',closeFilm);
+ v.addEventListener('error',()=>{$('wait').hidden=false;$('wait').firstElementChild.textContent='影片載不出來，先玩遊戲吧'});
+ addEventListener('keydown',e=>{if(e.key==='Escape')closeFilm()});
+ if(film.auto)openFilm(false)}
+
 let armed=0;
 function start(data){
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
@@ -528,6 +589,7 @@ function start(data){
   armed=performance.now()+3000;r.textContent='確定要重來？再按一次';r.classList.add('warn');setTimeout(()=>{if(performance.now()>=armed){r.textContent='重新養一隻';r.classList.remove('warn')}},3100)});
  window.claude?.hot?.snapshot?.(()=>S);
  say(`我是${S.name}！`);
+ initFilm();
  requestAnimationFrame(t=>{last=t;loop(t)});
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
